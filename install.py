@@ -14,7 +14,8 @@ from tempfile import TemporaryDirectory
 import time
 from urllib.error import HTTPError, URLError
 import urllib.request
-from zipfile import ZipFile, BadZipFile, is_zipfile
+from zipfile import ZipFile, BadZipFile, is_zipfile, ZIP_DEFLATED
+from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parent
 CORE = ("frontend-design-workflow", "lucent-inspired-web-design")
@@ -97,11 +98,45 @@ def prepare(repo, revision, paths, stage):
                 entry.write_text(start + "---\n" + front + "---\n" + body, encoding="utf-8")
 
 
+def current_workflow(target):
+    source = ROOT / "skills" / CORE[0]
+    return all((target / f.relative_to(source)).is_file()
+               and (target / f.relative_to(source)).read_bytes() == f.read_bytes()
+               for f in source.rglob("*") if f.is_file() and "__pycache__" not in f.parts
+               and f.name != ".DS_Store")
+
+
+def update_workflow(target, new):
+    # Keep backups zipped so Codex will never discover a second SKILL.md.
+    backup = target.parent / f"{target.name}-backup-{uuid4().hex[:10]}.zip"
+    paths = list(target.rglob("*"))
+    if target.is_symlink() or any(f.is_symlink() or not (f.is_file() or f.is_dir()) for f in paths):
+        raise ValueError(f"Cannot safely back up special paths in {target}")
+    with ZipFile(backup, "x", compression=ZIP_DEFLATED) as z:
+        for f in paths:
+            z.write(f, f.relative_to(target.parent))
+    with ZipFile(backup) as z:
+        if z.testzip() is not None:
+            raise BadZipFile(f"Backup failed: {backup}")
+    print(f"Backup: {backup}")
+    previous = new.parent / "previous-workflow"
+    target.rename(previous)
+    try:
+        new.rename(target)
+    except BaseException:
+        previous.rename(target)
+        raise
+    print(f"Updated {target.name}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dest", type=Path, default=DEFAULT, help="Skills directory")
     parser.add_argument("--core-only", action="store_true", help="Install workflow and Lucent offline")
-    parser.add_argument("--check", action="store_true", help="Only check installed skill entry points")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="Check entries and bundled workflow files")
+    mode.add_argument("--update-workflow", action="store_true",
+                      help="Back up and replace only the main workflow, also install missing skills")
     args = parser.parse_args()
     dest = args.dest.expanduser().resolve()
     sources = {} if args.core_only else json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
@@ -109,11 +144,23 @@ def main():
     if len(set(names)) != len(names) or any(not re.fullmatch("[a-z0-9-]+", n) for n in names):
         raise ValueError("Invalid skill list")
     missing = []
+    replace = False
     for name in names:
         target = dest / name
         entry = target / "SKILL.md"
         if entry.is_file() and f"name: {name}" in entry.read_text(encoding="utf-8").splitlines():
-            print(f"Found {name}")
+            if name == CORE[0] and not current_workflow(target):
+                if args.update_workflow:
+                    if target.resolve() == (ROOT / "skills" / name).resolve():
+                        raise ValueError("Cannot update the source directory in place")
+                    replace = True
+                    missing.append(name)
+                else:
+                    print(f"Different workflow files: {target}. Use --update-workflow to back up and replace.")
+                    if args.check:
+                        missing.append(name)
+            else:
+                print(f"Found {name}")
         elif args.check:
             print(f"Missing or invalid: {name}")
             missing.append(name)
@@ -141,6 +188,9 @@ def main():
         for name in missing:
             if f"name: {name}" not in (stage / name / "SKILL.md").read_text(encoding="utf-8").splitlines():
                 raise ValueError(f"Unexpected skill name: {name}")
+        if replace:
+            update_workflow(dest / CORE[0], stage / CORE[0])
+            missing.remove(CORE[0])
         for name in missing:
             if os.path.lexists(dest / name):
                 raise FileExistsError(dest / name)
