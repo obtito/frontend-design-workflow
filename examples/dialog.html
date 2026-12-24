@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>夜游场次 · 本地交互检查</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; font: 18px/1.6 system-ui, sans-serif; color: #112a39 }
+    main { max-width: 720px; padding: 24px; margin: auto }
+    button { font: inherit; background: #12233d; color: white; border: 0; padding: 10px 22px; border-radius: 6px }
+    button:focus-visible { outline: 3px solid #008066; outline-offset: 4px }
+    dialog { border: 1px solid #334155; max-width: 90vw; padding: 24px }
+    dialog::backdrop { background: rgb(17 42 57 / 30%) }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>检查预约</h1>
+    <p>夜游场 · 入口 A</p>
+    <button type="button" id="open" aria-haspopup="dialog">查看场次</button>
+  </main>
+  <dialog aria-labelledby="title">
+    <h2 id="title">周末夜游</h2>
+    <button type="button" id="close">返回</button>
+  </dialog>
+  <script>
+    const dialog = document.querySelector('dialog')
+    document.querySelector('#open').onclick = () => dialog.showModal()
+    document.querySelector('#close').onclick = () => dialog.close()
+  </script>
+</body>
+</html>

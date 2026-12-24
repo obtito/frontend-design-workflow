@@ -1,0 +1,42 @@
+{
+  "Leonxlnx/taste-skill": {
+    "revision": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+    "skills": {
+      "design-taste-frontend": "skills/taste-skill"
+    }
+  },
+  "pbakaus/impeccable": {
+    "revision": "a6ee310ec2cd7dd51334d47a111dd25fc38ecdef",
+    "skills": {
+      "impeccable": ".agents/skills/impeccable"
+    }
+  },
+  "emilkowalski/skills": {
+    "revision": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+    "skills": {
+      "emil-design-eng": "skills/emil-design-eng",
+      "find-animation-opportunities": "skills/find-animation-opportunities",
+      "review-animations": "skills/review-animations",
+      "choreograph": "skills/choreograph"
+    }
+  },
+  "enesozturk/dimensional-drawing": {
+    "revision": "5c457437c8c83524308aad3b7443e81adcc13153",
+    "skills": {
+      "dimensional-drawing": "skills/dimensional-drawing",
+      "dimensional-drawing-motion": "skills/dimensional-drawing-motion"
+    }
+  },
+  "benjitaylor/skills": {
+    "revision": "299140fafd08df55a9c234e610c3f64af3f45531",
+    "skills": {
+      "stageshow": "stageshow"
+    }
+  },
+  "fatihaydost/brand-identity-skill": {
+    "revision": "4639362602153ddeed49b593dd7f286bfa9627c2",
+    "skills": {
+      "brand-identity": "skills/brand-identity"
+    }
+  }
+}

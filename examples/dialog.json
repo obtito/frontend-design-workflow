@@ -1,0 +1,6 @@
+[
+  ["tap", "#open"],
+  ["see", "dialog[open]", "周末夜游"],
+  ["key", "Escape"],
+  ["see", "#open:focus"]
+]
